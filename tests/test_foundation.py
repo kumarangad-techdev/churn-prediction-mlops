@@ -1,5 +1,4 @@
 import numpy as np
-import pandas as pd
 
 from churnops.evaluate import choose_cost_threshold
 from churnops.monitor.drift import drift_decision

@@ -1,7 +1,6 @@
 """SHAP helpers. SHAP API should be validated against the installed version."""
 
 import numpy as np
-import pandas as pd
 import shap
 
 
