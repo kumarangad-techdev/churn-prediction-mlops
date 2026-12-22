@@ -38,7 +38,11 @@ def main() -> None:
     train_features = engineer_features(train.drop(columns=["Churn", "customerID"]))
     test_features = engineer_features(test.drop(columns=["Churn", "customerID"]))
     preprocessor = build_preprocessor(train_features)
-    cv = StratifiedKFold(n_splits=settings.cv_folds, shuffle=True, random_state=settings.random_seed)
+    cv = StratifiedKFold(
+        n_splits=settings.cv_folds,
+        shuffle=True,
+        random_state=settings.random_seed,
+    )
     mlflow.set_tracking_uri(settings.mlflow_tracking_uri)
     mlflow.set_experiment(settings.mlflow_experiment)
 
@@ -57,9 +61,18 @@ def main() -> None:
                 mlflow.log_metric(f"{metric}_std", float(values.std()))
             pipeline.fit(train_features, train["Churn"])
             last_probabilities = pipeline.predict_proba(test_features)[:, 1]
-            mlflow.log_metric("test_pr_auc", float(average_precision_score(test["Churn"], last_probabilities)))
-            mlflow.log_metric("test_roc_auc", float(roc_auc_score(test["Churn"], last_probabilities)))
-            mlflow.log_metric("test_brier", float(brier_score_loss(test["Churn"], last_probabilities)))
+            mlflow.log_metric(
+                "test_pr_auc",
+                float(average_precision_score(test["Churn"], last_probabilities)),
+            )
+            mlflow.log_metric(
+                "test_roc_auc",
+                float(roc_auc_score(test["Churn"], last_probabilities)),
+            )
+            mlflow.log_metric(
+                "test_brier",
+                float(brier_score_loss(test["Churn"], last_probabilities)),
+            )
             mlflow.sklearn.log_model(pipeline, name)
     LOGGER.info("Training complete")
     if last_probabilities is not None:

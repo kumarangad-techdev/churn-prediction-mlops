@@ -28,7 +28,11 @@ def build_preprocessor(frame: pd.DataFrame) -> ColumnTransformer:
     features = engineer_features(frame)
     numeric = features.select_dtypes(include=["number"]).columns.tolist()
     numeric = [column for column in numeric if column not in {"Churn", "SeniorCitizen"}]
-    categorical = [column for column in features.columns if column not in numeric and column not in {"Churn", "customerID"}]
+    categorical = [
+        column
+        for column in features.columns
+        if column not in numeric and column not in {"Churn", "customerID"}
+    ]
     numeric_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),

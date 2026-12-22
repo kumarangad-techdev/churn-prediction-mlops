@@ -19,7 +19,11 @@ def predict(model, payload: dict, model_version: str) -> PredictionResponse:
     frame = engineer_features(pd.DataFrame([payload]))
     probability = float(model.predict_proba(frame)[:, 1][0])
     risk_band = "high" if probability >= 0.7 else "medium" if probability >= 0.4 else "low"
-    return PredictionResponse(probability=probability, risk_band=risk_band, model_version=model_version)
+    return PredictionResponse(
+        probability=probability,
+        risk_band=risk_band,
+        model_version=model_version,
+    )
 
 
 def log_prediction(payload: dict, probability: float, model_version: str, path: str) -> None:

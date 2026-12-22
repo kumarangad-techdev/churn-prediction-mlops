@@ -9,7 +9,10 @@ from churnops.config import get_settings
 
 def deterministic_explanation(probability: float, risk_band: str, factors: list[dict]) -> str:
     names = ", ".join(str(item["feature"]) for item in factors)
-    return f"Risk is {risk_band} (probability {probability:.3f}). Top model factors: {names}. SHAP association is not causation."
+    return (
+        f"Risk is {risk_band} (probability {probability:.3f}). "
+        f"Top model factors: {names}. SHAP association is not causation."
+    )
 
 
 def validate_llm_output(text: str, allowed_features: set[str]) -> bool:
@@ -19,7 +22,10 @@ def validate_llm_output(text: str, allowed_features: set[str]) -> bool:
         "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies",
         "Contract", "PaperlessBilling", "PaymentMethod", "MonthlyCharges", "TotalCharges",
     }
-    return not any(feature in text and feature not in allowed_features for feature in known_features)
+    return not any(
+        feature in text and feature not in allowed_features
+        for feature in known_features
+    )
 
 
 @lru_cache(maxsize=128)
@@ -37,7 +43,10 @@ def cached_explanation(prompt_hash: str, prompt: str) -> str:
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=8))
 def call_gemini(client: OpenAI, model: str, prompt: str) -> str:
-    response = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}])
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": prompt}],
+    )
     return response.choices[0].message.content or ""
 
 

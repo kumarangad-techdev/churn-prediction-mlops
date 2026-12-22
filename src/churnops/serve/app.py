@@ -1,14 +1,11 @@
+import mlflow
+import mlflow.sklearn
 from fastapi import FastAPI, HTTPException
 
 from churnops.config import get_settings
 from churnops.genai import explain
 from churnops.schemas import PredictionRequest
 from churnops.serve.predict import log_prediction, predict
-
-try:
-    import mlflow.sklearn
-except ImportError as exc:
-    raise RuntimeError("mlflow is required to serve the model") from exc
 
 settings = get_settings()
 MODEL_URI = settings.model_uri or f"models:/churn-model@{settings.model_stage_alias}"
@@ -46,14 +43,22 @@ def model_info() -> dict:
 def predict_one(request: PredictionRequest) -> dict:
     model = get_model()
     response = predict(model, request.model_dump(), MODEL_VERSION)
-    log_prediction(request.model_dump(), response.probability, MODEL_VERSION, settings.prediction_log_path)
+    log_prediction(
+        request.model_dump(),
+        response.probability,
+        MODEL_VERSION,
+        settings.prediction_log_path,
+    )
     return response.model_dump()
 
 
 @app.post("/predict/batch")
 def predict_batch(requests: list[PredictionRequest]) -> list[dict]:
     model = get_model()
-    return [predict(model, request.model_dump(), MODEL_VERSION).model_dump() for request in requests]
+    return [
+        predict(model, request.model_dump(), MODEL_VERSION).model_dump()
+        for request in requests
+    ]
 
 
 @app.post("/explain")
