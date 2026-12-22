@@ -1,0 +1,7 @@
+random_seed: 42
+test_size: 0.2
+cv_folds: 5
+optuna_trials: 40
+cost_false_negative: 500
+cost_false_positive: 50
+retention_success_rate: 0.3

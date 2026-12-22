@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ChurnOps
+.env
+.venv/
+data/raw/
+mlflow.db
+logs/
+reports/
+!reports/.gitkeep
+*.pyc
